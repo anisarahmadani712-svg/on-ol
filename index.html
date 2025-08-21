@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Tebak Angka</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      color: #fff;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      animation: fadeInDown 1s ease;
+    }
+
+    .game-container {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      text-align: center;
+      animation: fadeIn 2s ease;
+      width: 90%;
+      max-width: 400px;
+    }
+
+    input[type="number"] {
+      padding: 10px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      margin-top: 10px;
+      width: 80%;
+      max-width: 200px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 18px;
+      background: #00adb5;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      margin-top: 15px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background: #019ca4;
+    }
+
+    .message {
+      margin-top: 20px;
+      font-size: 20px;
+      transition: all 0.3s ease-in-out;
+      min-height: 30px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .correct {
+      color: #00ffcc;
+      font-weight: bold;
+    }
+
+    .wrong {
+      color: #ff6b6b;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tebak Angka 1 - 100</h1>
+  <div class="game-container">
+    <input type="number" id="guessInput" min="1" max="100" placeholder="Masukkan tebakan..." />
+    <br />
+    <button onclick="checkGuess()">Tebak</button>
+    <div class="message" id="message"></div>
+    <div id="attemptsLeft"></div>
+  </div>
+
+  <script>
+    let target = Math.floor(Math.random() * 100) + 1;
+    let attempts = 10;
+
+    const guessInput = document.getElementById("guessInput");
+    const message = document.getElementById("message");
+    const attemptsLeft = document.getElementById("attemptsLeft");
+
+    attemptsLeft.textContent = `Tersisa ${attempts} percobaan`;
+
+    function checkGuess() {
+      const guess = Number(guessInput.value);
+
+      if (!guess || guess < 1 || guess > 100) {
+        showMessage("Masukkan angka antara 1 - 100!", "wrong");
+        return;
+      }
+
+      attempts--;
+
+      if (guess === target) {
+        showMessage(`🎉 Selamat! Kamu menebaknya: ${target}`, "correct");
+        endGame();
+      } else if (attempts === 0) {
+        showMessage(`😢 Kesempatan habis! Jawabannya: ${target}`, "wrong");
+        endGame();
+      } else {
+        let hint = guess < target ? "Terlalu rendah" : "Terlalu tinggi";
+        showMessage(`❌ Salah. ${hint}!`, "wrong");
+        attemptsLeft.textContent = `Tersisa ${attempts} percobaan`;
+      }
+
+      guessInput.value = "";
+      guessInput.focus();
+    }
+
+    function showMessage(msg, type) {
+      message.textContent = msg;
+      message.className = `message ${type}`;
+    }
+
+    function endGame() {
+      guessInput.disabled = true;
+      document.querySelector("button").disabled = true;
+      setTimeout(() => {
+        if (confirm("Ingin bermain lagi?")) {
+          location.reload();
+        }
+      }, 1000);
+    }
+  </script>
+</body>
+</html>
